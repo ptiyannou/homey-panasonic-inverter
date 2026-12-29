@@ -25,6 +25,7 @@ Conçue pour la **Panasonic CS-E12GFEW** et sa télécommande **A75C3095** (prot
 
 - L'infrarouge ne va que dans un sens : si vous utilisez la télécommande, Homey ne le sait pas.
 - Clim éteinte, un changement de réglage est mémorisé et envoyé à l'allumage suivant.
+- La clim coupe Powerful d'elle-même au bout de 20 minutes : Homey repasse alors sur Normal.
 - Quiet et Powerful sont des touches à bascule : si vous les changez avec la télécommande, Homey et la clim peuvent se décaler.
 - Un ordre envoyé par Homey peut annuler une minuterie programmée avec la télécommande.
 

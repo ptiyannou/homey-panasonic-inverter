@@ -15,6 +15,7 @@ const DEFAULTS = {
 };
 const CAPABILITIES = Object.keys(DEFAULTS);
 const BOOST_DELAY = 1000; // pause entre la trame des réglages et celle de Quiet ou Powerful
+const POWERFUL_DURATION = 20 * 60 * 1000; // la clim coupe Powerful d'elle-même après 20 minutes (notice)
 
 module.exports = class ClimDevice extends Homey.Device {
 
@@ -33,6 +34,8 @@ module.exports = class ClimDevice extends Homey.Device {
       await this.setCapabilityValue('inverter_boost', 'normal');
       await this.setStoreValue('boostKeys', true);
     }
+
+    if (this.getCapabilityValue('inverter_boost') === 'powerful') this.watchPowerful();
 
     // Une trame contient tous les réglages sauf Quiet et Powerful : on regroupe les changements simultanés.
     this.registerMultipleCapabilityListener(CAPABILITIES, (values) => this.apply(values), 500);
@@ -69,8 +72,23 @@ module.exports = class ClimDevice extends Homey.Device {
     if (next.onoff && boost !== active) {
       if ('onoff' in changes || stateChanged) await this.pause(BOOST_DELAY);
       await this.sendBoost(boost === 'normal' ? active : boost);
+      if (boost === 'powerful') await this.setStoreValue('powerfulEnd', Date.now() + POWERFUL_DURATION);
     }
     await this.store({ inverter_boost: boost });
+    if (boost === 'powerful') this.watchPowerful();
+    else this.homey.clearTimeout(this.powerfulTimer);
+  }
+
+  /** Repasse Homey sur « normal », sans rien émettre, quand la clim coupe Powerful. */
+  watchPowerful() {
+    this.homey.clearTimeout(this.powerfulTimer);
+    const remaining = Math.max(0, (this.getStoreValue('powerfulEnd') ?? 0) - Date.now());
+    this.powerfulTimer = this.homey.setTimeout(() => {
+      this.queue = this.queue.then(async () => {
+        const over = Date.now() >= (this.getStoreValue('powerfulEnd') ?? 0);
+        if (over && this.getCapabilityValue('inverter_boost') === 'powerful') await this.store({ inverter_boost: 'normal' });
+      }).catch((error) => this.error(error));
+    }, remaining);
   }
 
   async store(values) {

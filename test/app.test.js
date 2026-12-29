@@ -83,6 +83,7 @@ async function makeDevice({ fail } = {}) {
   const values = {};
   const sent = [];
   const store = {};
+  const timers = [];
   Object.assign(d, {
     log() {},
     getCapabilityValue: (c) => values[c] ?? null,
@@ -90,10 +91,13 @@ async function makeDevice({ fail } = {}) {
     registerMultipleCapabilityListener() {},
     getStoreValue: (k) => store[k],
     setStoreValue: async (k, x) => { store[k] = x; },
-    homey: { setTimeout: (fn) => setImmediate(fn), rf: { getSignalInfrared: () => ({ tx: async (f) => { if (fail?.()) throw new Error('timeout'); sent.push(decode(f)); } }) } },
+    homey: {
+      setTimeout: (fn, ms) => { if (ms > 5000) { timers.push(fn); return null; } return setImmediate(fn); },
+      clearTimeout() {},
+      rf: { getSignalInfrared: () => ({ tx: async (f) => { if (fail?.()) throw new Error('timeout'); sent.push(decode(f)); } }) } },
   });
   await d.onInit();
-  return { d, values, sent };
+  return { d, values, sent, store, timers };
 }
 
 test('éteinte : les réglages sont gardés sans émettre, puis envoyés à l\'allumage', async () => {
@@ -148,6 +152,21 @@ test('Quiet et Powerful : un appui par changement, aucun si rien ne change', asy
   sent.length = 0;
   for (const b of ['powerful', 'powerful', 'normal', 'quiet', 'powerful', 'normal']) await d.apply({ inverter_boost: b });
   assert.deepEqual(sent, [W, W, Q, W, W]);
+});
+
+test('Powerful : Homey revient à normal après 20 minutes, sans émettre', async () => {
+  const { d, values, sent, store, timers } = await makeDevice();
+  await d.apply({ onoff: true, inverter_boost: 'powerful' });
+  assert.ok(store.powerfulEnd - Date.now() > 19 * 60 * 1000);
+  sent.length = 0;
+  timers.at(-1)();
+  await d.queue;
+  assert.equal(values.inverter_boost, 'powerful');
+  store.powerfulEnd = Date.now() - 1;
+  timers.at(-1)();
+  await d.queue;
+  assert.equal(values.inverter_boost, 'normal');
+  assert.equal(sent.length, 0);
 });
 
 test('toutes les cartes de flow sont branchées', async () => {
