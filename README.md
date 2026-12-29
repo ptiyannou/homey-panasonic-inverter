@@ -25,6 +25,7 @@ Conçue pour la **Panasonic CS-E12GFEW** et sa télécommande **A75C3095** (prot
 
 - L'infrarouge ne va que dans un sens : si vous utilisez la télécommande, Homey ne le sait pas.
 - Clim éteinte, un changement de réglage est mémorisé et envoyé à l'allumage suivant.
+- Quiet et Powerful sont des touches à bascule : si vous les changez avec la télécommande, Homey et la clim peuvent se décaler.
 - Un ordre envoyé par Homey peut annuler une minuterie programmée avec la télécommande.
 
 ## Développement
@@ -38,4 +39,4 @@ homey app install
 
 ## Licence
 
-MIT, sauf `lib/panasonic.js`, dérivé de [IRremoteESP8266](https://github.com/crankyoldgit/IRremoteESP8266) et sous LGPL-2.1. Merci à Joran Haugli pour [Panasonic AC (IR)](https://github.com/haugli92/Homey-Panasonic-AC). Détails dans [NOTICE](NOTICE).
+MIT, sauf `lib/panasonic.js`, dérivé de [IRremoteESP8266](https://github.com/crankyoldgit/IRremoteESP8266) et sous LGPL-2.1. Merci à [arduino-heatpumpir](https://github.com/ToniA/arduino-heatpumpir) pour les codes de Quiet et Powerful, et à Joran Haugli pour [Panasonic AC (IR)](https://github.com/haugli92/Homey-Panasonic-AC). Détails dans [NOTICE](NOTICE).

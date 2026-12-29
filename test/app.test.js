@@ -8,16 +8,15 @@ const manifest = require('../app.json');
 
 const signal = manifest.signals.ir.panasonic;
 const HEAT_20 = {
-  power: true, mode: 'heat', temperature: 20, fan: 'auto', swing: 'auto', boost: 'normal',
+  power: true, mode: 'heat', temperature: 20, fan: 'auto', swing: 'auto',
 };
 
 // Relit les durées comme le ferait la clim.
 function decode(frame) {
   const times = [...signal.sof, ...frame.flatMap((w) => signal.words[w]), ...signal.eof];
-  assert.equal(times.length, 439);
   const bytes = [];
   let i = 0;
-  for (const count of [8, 19]) {
+  for (const count of [8, frame.length === 129 ? 8 : 19]) {
     assert.deepEqual(times.slice(i, i + 2), [3456, 1728]);
     i += 2;
     for (let b = 0; b < count; b++) {
@@ -31,7 +30,7 @@ function decode(frame) {
     }
     assert.equal(times[i], 432);
     i += 1;
-    if (count === 8) assert.equal(times[i++], 10000);
+    if (i < times.length) assert.equal(times[i++], 10000);
   }
   assert.equal(i, times.length);
   return bytes;
@@ -39,24 +38,24 @@ function decode(frame) {
 
 test('toutes les combinaisons donnent une trame relisible et valide', () => {
   let n = 0;
-  for (const mode of Object.keys(P.MODES)) for (const fan of Object.keys(P.FANS)) for (const swing of Object.keys(P.SWINGS)) for (const boost of Object.keys(P.BOOSTS)) {
+  for (const mode of Object.keys(P.MODES)) for (const fan of Object.keys(P.FANS)) for (const swing of Object.keys(P.SWINGS)) {
     for (let temperature = 16; temperature <= 30; temperature++) {
-      const b = decode(P.buildFrame({ power: true, mode, fan, swing, boost, temperature }));
+      const b = decode(P.buildFrame({ power: true, mode, fan, swing, temperature }));
       assert.equal(b[13] & 1, 1);
       assert.equal(b[13] >> 4, P.MODES[mode]);
       assert.equal(b[14] >> 1, temperature);
       assert.equal(b[16] >> 4, P.FANS[fan]);
       assert.equal(b[16] & 0xF, P.SWINGS[swing]);
-      assert.equal(b[21], P.BOOSTS[boost]);
+      assert.equal(b[21], 0);
       assert.equal(b[26], P.checksum(b));
       n++;
     }
   }
-  assert.equal(n, 6480);
+  assert.equal(n, 2160);
 });
 
 test('réglages invalides refusés', () => {
-  for (const bad of [{ mode: 'fan' }, { fan: '6' }, { temperature: 31 }, { temperature: NaN }, { boost: 'toString' }]) {
+  for (const bad of [{ mode: 'fan' }, { fan: '6' }, { temperature: 31 }, { temperature: NaN }]) {
     assert.throws(() => P.buildFrame({ ...HEAT_20, ...bad }));
   }
 });
@@ -66,7 +65,7 @@ test('le manifeste et le codeur proposent les mêmes valeurs', () => {
   assert.deepEqual(ids('inverter_mode'), Object.keys(P.MODES).sort());
   assert.deepEqual(ids('inverter_fan'), Object.keys(P.FANS).sort());
   assert.deepEqual(ids('inverter_swing'), Object.keys(P.SWINGS).sort());
-  assert.deepEqual(ids('inverter_boost'), Object.keys(P.BOOSTS).sort());
+  assert.deepEqual(ids('inverter_boost'), ['normal', ...Object.keys(P.BOOST_KEYS)].sort());
 });
 
 function loadWithFakeHomey(file) {
@@ -83,12 +82,15 @@ async function makeDevice({ fail } = {}) {
   const d = new Device();
   const values = {};
   const sent = [];
+  const store = {};
   Object.assign(d, {
     log() {},
     getCapabilityValue: (c) => values[c] ?? null,
     setCapabilityValue: async (c, x) => { values[c] = x; },
     registerMultipleCapabilityListener() {},
-    homey: { rf: { getSignalInfrared: () => ({ tx: async (f) => { if (fail?.()) throw new Error('timeout'); sent.push(decode(f)); } }) } },
+    getStoreValue: (k) => store[k],
+    setStoreValue: async (k, x) => { store[k] = x; },
+    homey: { setTimeout: (fn) => setImmediate(fn), rf: { getSignalInfrared: () => ({ tx: async (f) => { if (fail?.()) throw new Error('timeout'); sent.push(decode(f)); } }) } },
   });
   await d.onInit();
   return { d, values, sent };
@@ -109,8 +111,9 @@ test('Powerful est oublié à l\'arrêt, et l\'arrêt est toujours émis', async
   await d.apply({ onoff: false });
   await d.apply({ onoff: false });
   assert.equal(values.inverter_boost, 'normal');
-  assert.equal(sent.length, 3);
-  assert.equal(sent[2][13] & 1, 0);
+  assert.equal(sent.length, 4);
+  assert.deepEqual(sent[1], P.buildBoostState('powerful'));
+  assert.equal(sent[3][13] & 1, 0);
 });
 
 test('échec d\'émission : erreur remontée, valeurs inchangées, suite possible', async () => {
@@ -130,6 +133,23 @@ test('demandes simultanées : la dernière trame contient tout', async () => {
   assert.equal(sent[2][16], 0x55);
 });
 
+test('trame courte : même somme de contrôle qu\'une trame relevée', () => {
+  // Exemple réel « Odour Wash » d'IRremoteESP8266 (issue 544).
+  const real = [0x02, 0x20, 0xE0, 0x04, 0x00, 0x00, 0x00, 0x06, 0x02, 0x20, 0xE0, 0x04, 0x80, 0x9B, 0x32, 0x53];
+  assert.equal(P.checksum(real), 0x53);
+  for (const key of ['quiet', 'powerful']) assert.deepEqual(decode(P.buildBoostFrame(key)), P.buildBoostState(key));
+  assert.throws(() => P.buildBoostFrame('toString'));
+});
+
+test('Quiet et Powerful : un appui par changement, aucun si rien ne change', async () => {
+  const { d, sent } = await makeDevice();
+  const [Q, W] = ['quiet', 'powerful'].map(P.buildBoostState);
+  await d.apply({ onoff: true });
+  sent.length = 0;
+  for (const b of ['powerful', 'powerful', 'normal', 'quiet', 'powerful', 'normal']) await d.apply({ inverter_boost: b });
+  assert.deepEqual(sent, [W, W, Q, W, W]);
+});
+
 test('toutes les cartes de flow sont branchées', async () => {
   const App = loadWithFakeHomey('../app.js');
   const app = new App();
@@ -146,8 +166,8 @@ test('toutes les cartes de flow sont branchées', async () => {
     device: d, mode: 'dry', temperature: 24, fan: '2', swing: '1', boost: 'quiet',
   });
   assert.deepEqual(sent, [P.buildState({
-    power: true, mode: 'dry', temperature: 24, fan: '2', swing: '1', boost: 'quiet',
-  })]);
+    power: true, mode: 'dry', temperature: 24, fan: '2', swing: '1',
+  }), P.buildBoostState('quiet')]);
   assert.equal(cards.condition.mode_is({ device: d, value: 'dry' }), true);
   assert.equal(cards.condition.mode_is({ device: d, value: 'heat' }), false);
 });

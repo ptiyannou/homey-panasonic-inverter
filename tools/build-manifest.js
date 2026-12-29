@@ -100,7 +100,7 @@ const images = (dir) => ({
 
 const manifest = {
   id: 'fr.ptiyannou.panasonicinverter',
-  version: '1.0.0',
+  version: '1.1.0',
   compatibility: '>=12.0.0',
   sdk: 3,
   runtime: 'nodejs',
@@ -122,7 +122,7 @@ const manifest = {
         interval: 30000,
         repetitions: 1,
         sensitivity: 0.3,
-        minimalLength: 217,
+        minimalLength: 129,
         maximalLength: 217,
       },
     },

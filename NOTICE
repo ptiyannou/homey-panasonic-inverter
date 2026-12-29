@@ -7,6 +7,9 @@ src/ir_Panasonic.h), Copyright (c) David Conran and contributors, licensed
 under LGPL-2.1. That file is therefore licensed under LGPL-2.1 (see
 LICENSE.LGPL-2.1).
 
+The Quiet and Powerful frames are documented by arduino-heatpumpir
+(https://github.com/ToniA/arduino-heatpumpir). No code was copied from it.
+
 The DKE variant used here was first tried with the Homey app "Panasonic AC (IR)"
 by Joran Haugli (https://github.com/haugli92/Homey-Panasonic-AC, MIT, with its
 protocol file under LGPL-2.1).

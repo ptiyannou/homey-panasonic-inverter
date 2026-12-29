@@ -1,7 +1,9 @@
 'use strict';
 
 const Homey = require('homey');
-const { buildFrame, buildState } = require('../../lib/panasonic');
+const {
+  buildFrame, buildState, buildBoostFrame, buildBoostState,
+} = require('../../lib/panasonic');
 
 const DEFAULTS = {
   onoff: false,
@@ -12,6 +14,7 @@ const DEFAULTS = {
   inverter_boost: 'normal',
 };
 const CAPABILITIES = Object.keys(DEFAULTS);
+const BOOST_DELAY = 1000; // pause entre la trame des réglages et celle de Quiet ou Powerful
 
 module.exports = class ClimDevice extends Homey.Device {
 
@@ -25,7 +28,13 @@ module.exports = class ClimDevice extends Homey.Device {
       }
     }
 
-    // Chaque trame contient tous les réglages : on regroupe les changements simultanés.
+    // La 1.0.0 envoyait Quiet et Powerful d'une façon que la clim ignorait : on repart de normal.
+    if (!this.getStoreValue('boostKeys')) {
+      await this.setCapabilityValue('inverter_boost', 'normal');
+      await this.setStoreValue('boostKeys', true);
+    }
+
+    // Une trame contient tous les réglages sauf Quiet et Powerful : on regroupe les changements simultanés.
     this.registerMultipleCapabilityListener(CAPABILITIES, (values) => this.apply(values), 500);
     this.log('Clim prête');
   }
@@ -48,27 +57,47 @@ module.exports = class ClimDevice extends Homey.Device {
     if (!next.onoff && next.inverter_boost === 'powerful') next.inverter_boost = 'normal';
 
     // Clim éteinte : les réglages sont mémorisés pour le prochain allumage, sans rien émettre.
-    if (next.onoff || 'onoff' in changes) await this.send(next);
+    const stateChanged = CAPABILITIES.some((c) => c !== 'inverter_boost' && c in changes);
+    if ('onoff' in changes || (next.onoff && stateChanged)) await this.sendState(next);
 
     // Les valeurs ne changent dans Homey que si l'émission a réussi.
-    for (const capability of CAPABILITIES) {
-      if (next[capability] !== this.getCapabilityValue(capability)) {
-        await this.setCapabilityValue(capability, next[capability]);
-      }
+    const { inverter_boost: boost, ...state } = next;
+    await this.store(state);
+
+    // Quiet et Powerful sont des touches à bascule : on n'émet que s'il faut changer.
+    const active = current.onoff ? current.inverter_boost : 'normal';
+    if (next.onoff && boost !== active) {
+      if ('onoff' in changes || stateChanged) await this.pause(BOOST_DELAY);
+      await this.sendBoost(boost === 'normal' ? active : boost);
+    }
+    await this.store({ inverter_boost: boost });
+  }
+
+  async store(values) {
+    for (const [capability, value] of Object.entries(values)) {
+      if (value !== this.getCapabilityValue(capability)) await this.setCapabilityValue(capability, value);
     }
   }
 
-  async send(values) {
+  pause(ms) {
+    return new Promise((resolve) => { this.homey.setTimeout(resolve, ms); });
+  }
+
+  async sendState(values) {
     const settings = {
       power: values.onoff,
       mode: values.inverter_mode,
       temperature: values.target_temperature,
       fan: values.inverter_fan,
       swing: values.inverter_swing,
-      boost: values.inverter_boost,
     };
     this.log('Émission', JSON.stringify(settings), Buffer.from(buildState(settings)).toString('hex'));
     await this.signal.tx(buildFrame(settings));
+  }
+
+  async sendBoost(key) {
+    this.log('Appui sur', key, Buffer.from(buildBoostState(key)).toString('hex'));
+    await this.signal.tx(buildBoostFrame(key));
   }
 
 };
