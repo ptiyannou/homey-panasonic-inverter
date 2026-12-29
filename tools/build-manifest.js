@@ -106,12 +106,15 @@ const manifest = {
   runtime: 'nodejs',
   platforms: ['local'],
   name: t('Panasonic Inverter', 'Panasonic Inverter'),
-  description: t('Votre clim Panasonic en infrarouge, sans cloud', 'Your Panasonic AC over infrared, without the cloud'),
+  description: t('Les réglages de votre télécommande de clim, dans vos Flows', 'The settings of your AC remote, in your Flows'),
   category: ['climate'],
   permissions: ['homey:wireless:ir'],
   author: { name: 'yann baillet' },
   brandColor: '#0B5CAD',
   images: images(''),
+  source: 'https://github.com/ptiyannou/homey-panasonic-inverter',
+  support: 'https://github.com/ptiyannou/homey-panasonic-inverter/issues',
+  bugs: { url: 'https://github.com/ptiyannou/homey-panasonic-inverter/issues' },
   signals: {
     ir: {
       panasonic: {

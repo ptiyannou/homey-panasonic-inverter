@@ -12,8 +12,8 @@
     "fr": "Panasonic Inverter"
   },
   "description": {
-    "en": "Your Panasonic AC over infrared, without the cloud",
-    "fr": "Votre clim Panasonic en infrarouge, sans cloud"
+    "en": "The settings of your AC remote, in your Flows",
+    "fr": "Les réglages de votre télécommande de clim, dans vos Flows"
   },
   "category": [
     "climate"
@@ -29,6 +29,11 @@
     "small": "/assets/images/small.png",
     "large": "/assets/images/large.png",
     "xlarge": "/assets/images/xlarge.png"
+  },
+  "source": "https://github.com/ptiyannou/homey-panasonic-inverter",
+  "support": "https://github.com/ptiyannou/homey-panasonic-inverter/issues",
+  "bugs": {
+    "url": "https://github.com/ptiyannou/homey-panasonic-inverter/issues"
   },
   "signals": {
     "ir": {

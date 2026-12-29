@@ -1,5 +1,3 @@
-Control your Panasonic Inverter air conditioner over infrared, straight from Homey and without any cloud. Every setting of the remote is available on the device and in Flows: mode, temperature, fan speed, air swing, Quiet and Powerful.
+Run your Panasonic Inverter air conditioner from Homey over infrared, without any cloud. Besides the mode and the temperature, you get the five fan speeds, the air swing positions, Quiet and Powerful, both on the device and in your Flows.
 
-Place Homey or the Homey Bridge in line of sight of the air conditioner.
-
-Made for the Panasonic CS-E12GFEW and its A75C3095 remote. Other Panasonic Inverter models may use different infrared codes and may not respond.
+A single Flow card turns the air conditioner on with all your favourite settings at once. Made for the Panasonic CS-E12GFEW and its A75C3095 remote; other models may use different infrared codes.
