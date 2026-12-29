@@ -95,7 +95,7 @@ for (const [name, s] of Object.entries(SETTINGS)) {
 }
 
 const images = (dir) => ({
-  small: `${dir}/assets/images/small.png`, large: `${dir}/assets/images/large.png`, xlarge: `${dir}/assets/images/xlarge.png`,
+  small: `${dir}/assets/images/small.jpg`, large: `${dir}/assets/images/large.jpg`, xlarge: `${dir}/assets/images/xlarge.jpg`,
 });
 
 const manifest = {

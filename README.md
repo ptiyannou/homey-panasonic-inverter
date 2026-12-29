@@ -1,5 +1,9 @@
 # Panasonic Inverter — appli Homey
 
+![Panasonic Inverter](assets/images/xlarge.jpg)
+
+<img src="docs/clim.jpg" width="240" alt="Climatiseur Panasonic CS-E12GFEW"> <img src="docs/telecommande.jpg" width="240" alt="Télécommande Panasonic A75C3095">
+
 Pilote un climatiseur Panasonic Inverter en infrarouge depuis Homey, sans cloud, avec les réglages de la télécommande (hors minuterie). Appli non officielle, sans lien avec Panasonic.
 
 *English: a Homey app that controls a Panasonic Inverter air conditioner over infrared, without the cloud, with every setting of the remote except the timer.*
