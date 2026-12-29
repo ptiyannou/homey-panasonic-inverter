@@ -1,0 +1,16 @@
+{
+  "name": "fr.ptiyannou.panasonicinverter",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Homey SDK 3 app: Panasonic Inverter air conditioner over infrared",
+  "main": "app.js",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "node tools/build-manifest.js",
+    "test": "node --test test/*.test.js",
+    "validate": "homey app validate --level debug"
+  },
+  "license": "MIT AND LGPL-2.1-only"
+}

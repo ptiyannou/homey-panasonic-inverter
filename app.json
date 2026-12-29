@@ -1,0 +1,1128 @@
+{
+  "id": "fr.ptiyannou.panasonicinverter",
+  "version": "1.0.0",
+  "compatibility": ">=12.0.0",
+  "sdk": 3,
+  "runtime": "nodejs",
+  "platforms": [
+    "local"
+  ],
+  "name": {
+    "en": "Panasonic Inverter",
+    "fr": "Panasonic Inverter"
+  },
+  "description": {
+    "en": "Your Panasonic AC over infrared, without the cloud",
+    "fr": "Votre clim Panasonic en infrarouge, sans cloud"
+  },
+  "category": [
+    "climate"
+  ],
+  "permissions": [
+    "homey:wireless:ir"
+  ],
+  "author": {
+    "name": "yann baillet"
+  },
+  "brandColor": "#0B5CAD",
+  "images": {
+    "small": "/assets/images/small.png",
+    "large": "/assets/images/large.png",
+    "xlarge": "/assets/images/xlarge.png"
+  },
+  "signals": {
+    "ir": {
+      "panasonic": {
+        "carrier": 36700,
+        "sof": [
+          3456,
+          1728
+        ],
+        "eof": [
+          432
+        ],
+        "words": [
+          [
+            432,
+            432
+          ],
+          [
+            432,
+            1296
+          ],
+          [
+            432,
+            10000,
+            3456,
+            1728
+          ]
+        ],
+        "interval": 30000,
+        "repetitions": 1,
+        "sensitivity": 0.3,
+        "minimalLength": 217,
+        "maximalLength": 217
+      }
+    }
+  },
+  "flow": {
+    "triggers": [
+      {
+        "id": "inverter_mode_changed",
+        "title": {
+          "en": "The mode changed",
+          "fr": "Le mode a changé"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=clim"
+          }
+        ],
+        "tokens": [
+          {
+            "name": "inverter_mode",
+            "type": "string",
+            "title": {
+              "en": "Mode",
+              "fr": "Mode"
+            },
+            "example": {
+              "en": "Auto",
+              "fr": "Auto"
+            }
+          }
+        ]
+      },
+      {
+        "id": "inverter_fan_changed",
+        "title": {
+          "en": "The fan speed changed",
+          "fr": "La ventilation a changé"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=clim"
+          }
+        ],
+        "tokens": [
+          {
+            "name": "inverter_fan",
+            "type": "string",
+            "title": {
+              "en": "Fan speed",
+              "fr": "Ventilation"
+            },
+            "example": {
+              "en": "Auto",
+              "fr": "Auto"
+            }
+          }
+        ]
+      },
+      {
+        "id": "inverter_swing_changed",
+        "title": {
+          "en": "The air swing changed",
+          "fr": "Le balayage a changé"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=clim"
+          }
+        ],
+        "tokens": [
+          {
+            "name": "inverter_swing",
+            "type": "string",
+            "title": {
+              "en": "Air swing",
+              "fr": "Balayage"
+            },
+            "example": {
+              "en": "Auto",
+              "fr": "Auto"
+            }
+          }
+        ]
+      },
+      {
+        "id": "inverter_boost_changed",
+        "title": {
+          "en": "The power level changed",
+          "fr": "La puissance a changé"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=clim"
+          }
+        ],
+        "tokens": [
+          {
+            "name": "inverter_boost",
+            "type": "string",
+            "title": {
+              "en": "Power level",
+              "fr": "Puissance"
+            },
+            "example": {
+              "en": "Normal",
+              "fr": "Normal"
+            }
+          }
+        ]
+      }
+    ],
+    "conditions": [
+      {
+        "id": "mode_is",
+        "title": {
+          "en": "The mode !{{is|is not}}",
+          "fr": "Le mode !{{est|n'est pas}}"
+        },
+        "titleFormatted": {
+          "en": "The mode !{{is|is not}}: [[value]]",
+          "fr": "Le mode !{{est|n'est pas}} : [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=clim"
+          },
+          {
+            "type": "dropdown",
+            "name": "value",
+            "title": {
+              "en": "Mode",
+              "fr": "Mode"
+            },
+            "values": [
+              {
+                "id": "auto",
+                "title": {
+                  "en": "Auto",
+                  "fr": "Auto"
+                }
+              },
+              {
+                "id": "heat",
+                "title": {
+                  "en": "Heat",
+                  "fr": "Chauffage"
+                }
+              },
+              {
+                "id": "cool",
+                "title": {
+                  "en": "Cool",
+                  "fr": "Froid"
+                }
+              },
+              {
+                "id": "dry",
+                "title": {
+                  "en": "Dry",
+                  "fr": "Déshumidification"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "fan_is",
+        "title": {
+          "en": "The fan speed !{{is|is not}}",
+          "fr": "La ventilation !{{est|n'est pas}}"
+        },
+        "titleFormatted": {
+          "en": "The fan speed !{{is|is not}}: [[value]]",
+          "fr": "La ventilation !{{est|n'est pas}} : [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=clim"
+          },
+          {
+            "type": "dropdown",
+            "name": "value",
+            "title": {
+              "en": "Fan speed",
+              "fr": "Ventilation"
+            },
+            "values": [
+              {
+                "id": "auto",
+                "title": {
+                  "en": "Auto",
+                  "fr": "Auto"
+                }
+              },
+              {
+                "id": "1",
+                "title": {
+                  "en": "Speed 1",
+                  "fr": "Vitesse 1"
+                }
+              },
+              {
+                "id": "2",
+                "title": {
+                  "en": "Speed 2",
+                  "fr": "Vitesse 2"
+                }
+              },
+              {
+                "id": "3",
+                "title": {
+                  "en": "Speed 3",
+                  "fr": "Vitesse 3"
+                }
+              },
+              {
+                "id": "4",
+                "title": {
+                  "en": "Speed 4",
+                  "fr": "Vitesse 4"
+                }
+              },
+              {
+                "id": "5",
+                "title": {
+                  "en": "Speed 5",
+                  "fr": "Vitesse 5"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "swing_is",
+        "title": {
+          "en": "The air swing !{{is|is not}}",
+          "fr": "Le balayage !{{est|n'est pas}}"
+        },
+        "titleFormatted": {
+          "en": "The air swing !{{is|is not}}: [[value]]",
+          "fr": "Le balayage !{{est|n'est pas}} : [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=clim"
+          },
+          {
+            "type": "dropdown",
+            "name": "value",
+            "title": {
+              "en": "Air swing",
+              "fr": "Balayage"
+            },
+            "values": [
+              {
+                "id": "auto",
+                "title": {
+                  "en": "Auto",
+                  "fr": "Auto"
+                }
+              },
+              {
+                "id": "1",
+                "title": {
+                  "en": "Highest",
+                  "fr": "Tout en haut"
+                }
+              },
+              {
+                "id": "2",
+                "title": {
+                  "en": "High",
+                  "fr": "Haut"
+                }
+              },
+              {
+                "id": "3",
+                "title": {
+                  "en": "Middle",
+                  "fr": "Milieu"
+                }
+              },
+              {
+                "id": "4",
+                "title": {
+                  "en": "Low",
+                  "fr": "Bas"
+                }
+              },
+              {
+                "id": "5",
+                "title": {
+                  "en": "Lowest",
+                  "fr": "Tout en bas"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "boost_is",
+        "title": {
+          "en": "The power level !{{is|is not}}",
+          "fr": "La puissance !{{est|n'est pas}}"
+        },
+        "titleFormatted": {
+          "en": "The power level !{{is|is not}}: [[value]]",
+          "fr": "La puissance !{{est|n'est pas}} : [[value]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=clim"
+          },
+          {
+            "type": "dropdown",
+            "name": "value",
+            "title": {
+              "en": "Power level",
+              "fr": "Puissance"
+            },
+            "values": [
+              {
+                "id": "normal",
+                "title": {
+                  "en": "Normal",
+                  "fr": "Normal"
+                }
+              },
+              {
+                "id": "quiet",
+                "title": {
+                  "en": "Quiet",
+                  "fr": "Quiet (silencieux)"
+                }
+              },
+              {
+                "id": "powerful",
+                "title": {
+                  "en": "Powerful",
+                  "fr": "Powerful (boost)"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "actions": [
+      {
+        "id": "start_with",
+        "title": {
+          "en": "Turn on with these settings",
+          "fr": "Allumer avec ces réglages"
+        },
+        "titleFormatted": {
+          "en": "Turn on in [[mode]] at [[temperature]], fan [[fan]], swing [[swing]], power level [[boost]]",
+          "fr": "Allumer en [[mode]] à [[temperature]], ventilation [[fan]], balayage [[swing]], puissance [[boost]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=clim"
+          },
+          {
+            "type": "dropdown",
+            "name": "mode",
+            "title": {
+              "en": "Mode",
+              "fr": "Mode"
+            },
+            "values": [
+              {
+                "id": "auto",
+                "title": {
+                  "en": "Auto",
+                  "fr": "Auto"
+                }
+              },
+              {
+                "id": "heat",
+                "title": {
+                  "en": "Heat",
+                  "fr": "Chauffage"
+                }
+              },
+              {
+                "id": "cool",
+                "title": {
+                  "en": "Cool",
+                  "fr": "Froid"
+                }
+              },
+              {
+                "id": "dry",
+                "title": {
+                  "en": "Dry",
+                  "fr": "Déshumidification"
+                }
+              }
+            ]
+          },
+          {
+            "type": "range",
+            "name": "temperature",
+            "title": {
+              "en": "Temperature",
+              "fr": "Température"
+            },
+            "min": 16,
+            "max": 30,
+            "step": 1,
+            "value": 20,
+            "label": "°C",
+            "labelDecimals": 0
+          },
+          {
+            "type": "dropdown",
+            "name": "fan",
+            "title": {
+              "en": "Fan speed",
+              "fr": "Ventilation"
+            },
+            "values": [
+              {
+                "id": "auto",
+                "title": {
+                  "en": "Auto",
+                  "fr": "Auto"
+                }
+              },
+              {
+                "id": "1",
+                "title": {
+                  "en": "Speed 1",
+                  "fr": "Vitesse 1"
+                }
+              },
+              {
+                "id": "2",
+                "title": {
+                  "en": "Speed 2",
+                  "fr": "Vitesse 2"
+                }
+              },
+              {
+                "id": "3",
+                "title": {
+                  "en": "Speed 3",
+                  "fr": "Vitesse 3"
+                }
+              },
+              {
+                "id": "4",
+                "title": {
+                  "en": "Speed 4",
+                  "fr": "Vitesse 4"
+                }
+              },
+              {
+                "id": "5",
+                "title": {
+                  "en": "Speed 5",
+                  "fr": "Vitesse 5"
+                }
+              }
+            ]
+          },
+          {
+            "type": "dropdown",
+            "name": "swing",
+            "title": {
+              "en": "Air swing",
+              "fr": "Balayage"
+            },
+            "values": [
+              {
+                "id": "auto",
+                "title": {
+                  "en": "Auto",
+                  "fr": "Auto"
+                }
+              },
+              {
+                "id": "1",
+                "title": {
+                  "en": "Highest",
+                  "fr": "Tout en haut"
+                }
+              },
+              {
+                "id": "2",
+                "title": {
+                  "en": "High",
+                  "fr": "Haut"
+                }
+              },
+              {
+                "id": "3",
+                "title": {
+                  "en": "Middle",
+                  "fr": "Milieu"
+                }
+              },
+              {
+                "id": "4",
+                "title": {
+                  "en": "Low",
+                  "fr": "Bas"
+                }
+              },
+              {
+                "id": "5",
+                "title": {
+                  "en": "Lowest",
+                  "fr": "Tout en bas"
+                }
+              }
+            ]
+          },
+          {
+            "type": "dropdown",
+            "name": "boost",
+            "title": {
+              "en": "Power level",
+              "fr": "Puissance"
+            },
+            "values": [
+              {
+                "id": "normal",
+                "title": {
+                  "en": "Normal",
+                  "fr": "Normal"
+                }
+              },
+              {
+                "id": "quiet",
+                "title": {
+                  "en": "Quiet",
+                  "fr": "Quiet (silencieux)"
+                }
+              },
+              {
+                "id": "powerful",
+                "title": {
+                  "en": "Powerful",
+                  "fr": "Powerful (boost)"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "set_mode",
+        "title": {
+          "en": "Set the mode",
+          "fr": "Choisir le mode"
+        },
+        "titleFormatted": {
+          "en": "Set the mode: [[value]]",
+          "fr": "Choisir le mode : [[value]]"
+        },
+        "hint": {
+          "en": "If the unit is off, the setting is kept for the next time it is turned on.",
+          "fr": "Si la clim est éteinte, le réglage est gardé pour le prochain allumage."
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=clim"
+          },
+          {
+            "type": "dropdown",
+            "name": "value",
+            "title": {
+              "en": "Mode",
+              "fr": "Mode"
+            },
+            "values": [
+              {
+                "id": "auto",
+                "title": {
+                  "en": "Auto",
+                  "fr": "Auto"
+                }
+              },
+              {
+                "id": "heat",
+                "title": {
+                  "en": "Heat",
+                  "fr": "Chauffage"
+                }
+              },
+              {
+                "id": "cool",
+                "title": {
+                  "en": "Cool",
+                  "fr": "Froid"
+                }
+              },
+              {
+                "id": "dry",
+                "title": {
+                  "en": "Dry",
+                  "fr": "Déshumidification"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "set_fan",
+        "title": {
+          "en": "Set the fan speed",
+          "fr": "Choisir la ventilation"
+        },
+        "titleFormatted": {
+          "en": "Set the fan speed: [[value]]",
+          "fr": "Choisir la ventilation : [[value]]"
+        },
+        "hint": {
+          "en": "If the unit is off, the setting is kept for the next time it is turned on.",
+          "fr": "Si la clim est éteinte, le réglage est gardé pour le prochain allumage."
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=clim"
+          },
+          {
+            "type": "dropdown",
+            "name": "value",
+            "title": {
+              "en": "Fan speed",
+              "fr": "Ventilation"
+            },
+            "values": [
+              {
+                "id": "auto",
+                "title": {
+                  "en": "Auto",
+                  "fr": "Auto"
+                }
+              },
+              {
+                "id": "1",
+                "title": {
+                  "en": "Speed 1",
+                  "fr": "Vitesse 1"
+                }
+              },
+              {
+                "id": "2",
+                "title": {
+                  "en": "Speed 2",
+                  "fr": "Vitesse 2"
+                }
+              },
+              {
+                "id": "3",
+                "title": {
+                  "en": "Speed 3",
+                  "fr": "Vitesse 3"
+                }
+              },
+              {
+                "id": "4",
+                "title": {
+                  "en": "Speed 4",
+                  "fr": "Vitesse 4"
+                }
+              },
+              {
+                "id": "5",
+                "title": {
+                  "en": "Speed 5",
+                  "fr": "Vitesse 5"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "set_swing",
+        "title": {
+          "en": "Set the air swing",
+          "fr": "Choisir le balayage"
+        },
+        "titleFormatted": {
+          "en": "Set the air swing: [[value]]",
+          "fr": "Choisir le balayage : [[value]]"
+        },
+        "hint": {
+          "en": "If the unit is off, the setting is kept for the next time it is turned on.",
+          "fr": "Si la clim est éteinte, le réglage est gardé pour le prochain allumage."
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=clim"
+          },
+          {
+            "type": "dropdown",
+            "name": "value",
+            "title": {
+              "en": "Air swing",
+              "fr": "Balayage"
+            },
+            "values": [
+              {
+                "id": "auto",
+                "title": {
+                  "en": "Auto",
+                  "fr": "Auto"
+                }
+              },
+              {
+                "id": "1",
+                "title": {
+                  "en": "Highest",
+                  "fr": "Tout en haut"
+                }
+              },
+              {
+                "id": "2",
+                "title": {
+                  "en": "High",
+                  "fr": "Haut"
+                }
+              },
+              {
+                "id": "3",
+                "title": {
+                  "en": "Middle",
+                  "fr": "Milieu"
+                }
+              },
+              {
+                "id": "4",
+                "title": {
+                  "en": "Low",
+                  "fr": "Bas"
+                }
+              },
+              {
+                "id": "5",
+                "title": {
+                  "en": "Lowest",
+                  "fr": "Tout en bas"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "set_boost",
+        "title": {
+          "en": "Set Quiet, Powerful or normal",
+          "fr": "Choisir Quiet, Powerful ou normal"
+        },
+        "titleFormatted": {
+          "en": "Set Quiet, Powerful or normal: [[value]]",
+          "fr": "Choisir Quiet, Powerful ou normal : [[value]]"
+        },
+        "hint": {
+          "en": "If the unit is off, the setting is kept for the next time it is turned on.",
+          "fr": "Si la clim est éteinte, le réglage est gardé pour le prochain allumage."
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=clim"
+          },
+          {
+            "type": "dropdown",
+            "name": "value",
+            "title": {
+              "en": "Power level",
+              "fr": "Puissance"
+            },
+            "values": [
+              {
+                "id": "normal",
+                "title": {
+                  "en": "Normal",
+                  "fr": "Normal"
+                }
+              },
+              {
+                "id": "quiet",
+                "title": {
+                  "en": "Quiet",
+                  "fr": "Quiet (silencieux)"
+                }
+              },
+              {
+                "id": "powerful",
+                "title": {
+                  "en": "Powerful",
+                  "fr": "Powerful (boost)"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "capabilities": {
+    "inverter_mode": {
+      "type": "enum",
+      "title": {
+        "en": "Mode",
+        "fr": "Mode"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "picker",
+      "values": [
+        {
+          "id": "auto",
+          "title": {
+            "en": "Auto",
+            "fr": "Auto"
+          }
+        },
+        {
+          "id": "heat",
+          "title": {
+            "en": "Heat",
+            "fr": "Chauffage"
+          }
+        },
+        {
+          "id": "cool",
+          "title": {
+            "en": "Cool",
+            "fr": "Froid"
+          }
+        },
+        {
+          "id": "dry",
+          "title": {
+            "en": "Dry",
+            "fr": "Déshumidification"
+          }
+        }
+      ]
+    },
+    "inverter_fan": {
+      "type": "enum",
+      "title": {
+        "en": "Fan speed",
+        "fr": "Ventilation"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "picker",
+      "values": [
+        {
+          "id": "auto",
+          "title": {
+            "en": "Auto",
+            "fr": "Auto"
+          }
+        },
+        {
+          "id": "1",
+          "title": {
+            "en": "Speed 1",
+            "fr": "Vitesse 1"
+          }
+        },
+        {
+          "id": "2",
+          "title": {
+            "en": "Speed 2",
+            "fr": "Vitesse 2"
+          }
+        },
+        {
+          "id": "3",
+          "title": {
+            "en": "Speed 3",
+            "fr": "Vitesse 3"
+          }
+        },
+        {
+          "id": "4",
+          "title": {
+            "en": "Speed 4",
+            "fr": "Vitesse 4"
+          }
+        },
+        {
+          "id": "5",
+          "title": {
+            "en": "Speed 5",
+            "fr": "Vitesse 5"
+          }
+        }
+      ]
+    },
+    "inverter_swing": {
+      "type": "enum",
+      "title": {
+        "en": "Air swing",
+        "fr": "Balayage"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "picker",
+      "values": [
+        {
+          "id": "auto",
+          "title": {
+            "en": "Auto",
+            "fr": "Auto"
+          }
+        },
+        {
+          "id": "1",
+          "title": {
+            "en": "Highest",
+            "fr": "Tout en haut"
+          }
+        },
+        {
+          "id": "2",
+          "title": {
+            "en": "High",
+            "fr": "Haut"
+          }
+        },
+        {
+          "id": "3",
+          "title": {
+            "en": "Middle",
+            "fr": "Milieu"
+          }
+        },
+        {
+          "id": "4",
+          "title": {
+            "en": "Low",
+            "fr": "Bas"
+          }
+        },
+        {
+          "id": "5",
+          "title": {
+            "en": "Lowest",
+            "fr": "Tout en bas"
+          }
+        }
+      ]
+    },
+    "inverter_boost": {
+      "type": "enum",
+      "title": {
+        "en": "Power level",
+        "fr": "Puissance"
+      },
+      "getable": true,
+      "setable": true,
+      "uiComponent": "picker",
+      "values": [
+        {
+          "id": "normal",
+          "title": {
+            "en": "Normal",
+            "fr": "Normal"
+          }
+        },
+        {
+          "id": "quiet",
+          "title": {
+            "en": "Quiet",
+            "fr": "Quiet (silencieux)"
+          }
+        },
+        {
+          "id": "powerful",
+          "title": {
+            "en": "Powerful",
+            "fr": "Powerful (boost)"
+          }
+        }
+      ]
+    }
+  },
+  "drivers": [
+    {
+      "id": "clim",
+      "name": {
+        "en": "Panasonic Inverter air conditioner",
+        "fr": "Climatiseur Panasonic Inverter"
+      },
+      "class": "airconditioning",
+      "platforms": [
+        "local"
+      ],
+      "capabilities": [
+        "onoff",
+        "target_temperature",
+        "inverter_mode",
+        "inverter_fan",
+        "inverter_swing",
+        "inverter_boost"
+      ],
+      "capabilitiesOptions": {
+        "target_temperature": {
+          "min": 16,
+          "max": 30,
+          "step": 1
+        }
+      },
+      "images": {
+        "small": "/drivers/clim/assets/images/small.png",
+        "large": "/drivers/clim/assets/images/large.png",
+        "xlarge": "/drivers/clim/assets/images/xlarge.png"
+      },
+      "pair": [
+        {
+          "id": "list_devices",
+          "template": "list_devices",
+          "navigation": {
+            "next": "add_devices"
+          }
+        },
+        {
+          "id": "add_devices",
+          "template": "add_devices"
+        }
+      ]
+    }
+  ]
+}

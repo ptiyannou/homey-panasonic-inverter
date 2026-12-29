@@ -1,0 +1,14 @@
+Panasonic Inverter
+Copyright (c) 2026 yann baillet
+
+lib/panasonic.js is derived from IRremoteESP8266
+(https://github.com/crankyoldgit/IRremoteESP8266, src/ir_Panasonic.cpp and
+src/ir_Panasonic.h), Copyright (c) David Conran and contributors, licensed
+under LGPL-2.1. That file is therefore licensed under LGPL-2.1 (see
+LICENSE.LGPL-2.1).
+
+The DKE variant used here was first tried with the Homey app "Panasonic AC (IR)"
+by Joran Haugli (https://github.com/haugli92/Homey-Panasonic-AC, MIT, with its
+protocol file under LGPL-2.1).
+
+All other code is licensed under the MIT License (see LICENSE).
