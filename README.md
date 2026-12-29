@@ -19,7 +19,7 @@ Chaque réglage a ses cartes de flow « Quand », « Et » et « Alors ». La ca
 
 ## Matériel
 
-Conçue pour la télécommande **A75C3095** (protocole Panasonic « DKE »). Compatible avec Homey Pro et Homey Self-Hosted Server avec un Homey Bridge, placé en vue directe de la clim.
+Conçue pour la **Panasonic CS-E12GFEW** et sa télécommande **A75C3095** (protocole Panasonic « DKE »). D'autres clims Panasonic Inverter peuvent utiliser d'autres codes infrarouges et ne pas répondre. Compatible avec Homey Pro et Homey Self-Hosted Server avec un Homey Bridge, placé en vue directe de la clim.
 
 ## Bon à savoir
 
